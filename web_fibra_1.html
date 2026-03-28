@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fibra Óptica — Charla</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #03060f;
+    --cyan: #00f5ff;
+    --gold: #ffd700;
+    --white: #e8f4f8;
+    --dim: #3a5a6a;
+    --glass: rgba(0,245,255,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--white);
+    height: 100vh;
+    overflow: hidden;
+    cursor: none;
+  }
+
+  /* Animated fiber background */
+  canvas#bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.35;
+  }
+
+  .slides-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100vh;
+  }
+
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* SLIDE 1 — Title */
+  .slide-title .big {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: 0 0 40px rgba(0,245,255,0.6), 0 0 80px rgba(0,245,255,0.3);
+    letter-spacing: 0.05em;
+    animation: pulse-glow 2s ease-in-out infinite alternate;
+    text-align: center;
+  }
+  .slide-title .sub {
+    font-size: clamp(1rem, 2.5vw, 1.6rem);
+    color: var(--gold);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-top: 16px;
+    opacity: 0.9;
+  }
+  .slide-title .tagline {
+    font-size: clamp(0.85rem, 1.8vw, 1.1rem);
+    color: var(--dim);
+    margin-top: 24px;
+    letter-spacing: 0.1em;
+  }
+
+  @keyframes pulse-glow {
+    from { text-shadow: 0 0 30px rgba(0,245,255,0.5), 0 0 60px rgba(0,245,255,0.2); }
+    to   { text-shadow: 0 0 60px rgba(0,245,255,0.9), 0 0 120px rgba(0,245,255,0.5); }
+  }
+
+  /* SLIDE 2 — El cable en tu mano */
+  .slide-cable {
+    gap: 30px;
+  }
+  .slide-cable h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.6rem, 4vw, 3rem);
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .cable-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    width: min(90vw, 800px);
+    height: 120px;
+    position: relative;
+  }
+  .layer {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    writing-mode: horizontal-tb;
+    font-weight: 600;
+    transition: all 0.3s;
+    cursor: default;
+    position: relative;
+  }
+  .layer:hover { filter: brightness(1.4); transform: scaleY(1.05); }
+
+  .layer-jacket  { width: 18%; background: linear-gradient(90deg, #1a3a4a, #0d2535); border: 1px solid #2a5a7a; color: #7ab8d0; border-radius: 8px 0 0 8px; }
+  .layer-buffer  { width: 14%; background: linear-gradient(90deg, #0d2535, #0a1e2d); border: 1px solid #1a4a6a; color: #5a9ab5; }
+  .layer-strength{ width: 16%; background: linear-gradient(90deg, #1a2a0a, #0d1a05); border: 1px solid #3a5a1a; color: #8ab55a; }
+  .layer-coating { width: 14%; background: linear-gradient(90deg, #2a1a0a, #1a0d05); border: 1px solid #6a3a1a; color: #d08a4a; }
+  .layer-clad    { width: 14%; background: linear-gradient(90deg, #1a1a2a, #0d0d1a); border: 1px solid #4a4a7a; color: #9a9ad0; }
+  .layer-core    { width: 24%; background: linear-gradient(90deg, #002a3a, var(--bg)); border: 2px solid var(--cyan); color: var(--cyan); border-radius: 0 8px 8px 0; box-shadow: inset 0 0 20px rgba(0,245,255,0.15), 0 0 20px rgba(0,245,255,0.2); }
+  
+  .layer-label {
+    position: absolute;
+    bottom: -28px;
+    font-size: 0.6rem;
+    white-space: nowrap;
+    color: rgba(255,255,255,0.5);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .core-glow {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 15px var(--cyan), 0 0 30px var(--cyan);
+    animation: blink 1.5s ease-in-out infinite;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  @keyframes blink {
+    0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+  }
+
+  .cable-facts {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 40px;
+  }
+  .fact-chip {
+    background: var(--glass);
+    border: 1px solid rgba(0,245,255,0.2);
+    border-radius: 6px;
+    padding: 10px 18px;
+    font-size: 0.75rem;
+    color: var(--cyan);
+    letter-spacing: 0.05em;
+  }
+  .fact-chip span { color: var(--gold); font-weight: 600; }
+
+  /* SLIDE 3 — Cómo viaja la luz */
+  .slide-luz h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.6rem, 4vw, 3rem);
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .reflection-demo {
+    width: min(90vw, 700px);
+    height: 180px;
+    position: relative;
+    background: rgba(0,20,30,0.8);
+    border: 1px solid var(--dim);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  /* fiber tube visual */
+  .fiber-tube-top {
+    position: absolute;
+    top: 30px; left: 0; right: 0;
+    height: 2px;
+    background: rgba(100,200,220,0.3);
+  }
+  .fiber-tube-bot {
+    position: absolute;
+    bottom: 30px; left: 0; right: 0;
+    height: 2px;
+    background: rgba(100,200,220,0.3);
+  }
+  .light-ray {
+    position: absolute;
+    top: 31px;
+    left: -10px;
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan));
+    transform-origin: left center;
+    animation: travel 3s linear infinite;
+  }
+  @keyframes travel {
+    0%   { left: -60px; top: 88px; transform: rotate(-20deg); opacity: 0; }
+    5%   { opacity: 1; }
+    25%  { left: 150px; top: 31px; transform: rotate(20deg); }
+    50%  { left: 330px; top: 119px; transform: rotate(-20deg); }
+    75%  { left: 510px; top: 31px; transform: rotate(20deg); }
+    95%  { opacity: 1; }
+    100% { left: 720px; top: 88px; transform: rotate(-20deg); opacity: 0; }
+  }
+  .law-label {
+    position: absolute;
+    bottom: 8px; right: 16px;
+    font-size: 0.65rem;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+  }
+
+  .concepts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    width: min(90vw, 700px);
+    margin-top: 24px;
+  }
+  .concept-box {
+    background: var(--glass);
+    border: 1px solid rgba(0,245,255,0.15);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+  .concept-box .icon { font-size: 1.8rem; margin-bottom: 8px; display: block; }
+  .concept-box .ctitle { font-size: 0.7rem; color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 6px; }
+  .concept-box .cdesc { font-size: 0.65rem; color: rgba(255,255,255,0.6); line-height: 1.5; }
+
+  /* SLIDE 4 — Usos */
+  .slide-usos h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.6rem, 4vw, 3rem);
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .uses-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    width: min(92vw, 800px);
+  }
+  .use-card {
+    background: linear-gradient(135deg, rgba(0,40,60,0.8), rgba(0,20,30,0.9));
+    border: 1px solid rgba(0,245,255,0.2);
+    border-radius: 12px;
+    padding: 24px 16px;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .use-card:hover {
+    border-color: var(--cyan);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0,245,255,0.15);
+  }
+  .use-card .use-icon { font-size: 2.4rem; display: block; margin-bottom: 12px; }
+  .use-card .use-name { font-size: 0.75rem; color: var(--cyan); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; font-weight: 600; }
+  .use-card .use-detail { font-size: 0.62rem; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+  /* SLIDE 5 — WOW data */
+  .slide-data h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.6rem, 4vw, 3rem);
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .stats-row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: min(92vw, 860px);
+  }
+  .stat-card {
+    background: var(--glass);
+    border: 1px solid rgba(0,245,255,0.25);
+    border-radius: 12px;
+    padding: 28px 24px;
+    text-align: center;
+    flex: 1;
+    min-width: 160px;
+  }
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: 0 0 20px rgba(0,245,255,0.5);
+    display: block;
+  }
+  .stat-unit { font-size: 0.7rem; color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase; margin-top: 4px; display: block; }
+  .stat-desc { font-size: 0.62rem; color: rgba(255,255,255,0.45); margin-top: 10px; line-height: 1.5; }
+
+  /* SLIDE 6 — Cierre */
+  .slide-close .emoji-big { font-size: 4rem; margin-bottom: 20px; }
+  .slide-close h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+    color: var(--cyan);
+    text-align: center;
+    text-shadow: 0 0 30px rgba(0,245,255,0.5);
+    margin-bottom: 20px;
+  }
+  .slide-close .closing-text {
+    font-size: clamp(0.8rem, 1.8vw, 1rem);
+    color: rgba(255,255,255,0.65);
+    text-align: center;
+    max-width: 600px;
+    line-height: 1.9;
+  }
+  .closing-text strong { color: var(--gold); }
+
+  /* NAV */
+  .nav {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+    background: rgba(0,10,20,0.8);
+    border: 1px solid rgba(0,245,255,0.2);
+    border-radius: 40px;
+    padding: 10px 24px;
+    backdrop-filter: blur(10px);
+  }
+  .nav button {
+    background: none;
+    border: 1px solid rgba(0,245,255,0.3);
+    color: var(--cyan);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    padding: 6px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+  }
+  .nav button:hover { background: rgba(0,245,255,0.1); border-color: var(--cyan); }
+  .nav .slide-counter { font-size: 0.7rem; color: var(--dim); letter-spacing: 0.15em; min-width: 60px; text-align: center; }
+  .dot-row { display: flex; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); transition: all 0.3s; }
+  .dot.on { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+  /* Speaker notes */
+  .speaker-hint {
+    position: fixed;
+    top: 20px; right: 20px;
+    font-size: 0.6rem;
+    color: rgba(0,245,255,0.2);
+    letter-spacing: 0.1em;
+    z-index: 100;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--cyan);
+    pointer-events: none;
+    z-index: 9999;
+    box-shadow: 0 0 10px var(--cyan);
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<canvas id="bg"></canvas>
+
+<div class="speaker-hint">← → para navegar · ESPACIO para avanzar</div>
+
+<div class="slides-container">
+
+  <!-- SLIDE 1: TÍTULO -->
+  <div class="slide slide-title active" id="s0">
+    <div class="big">FIBRA ÓPTICA</div>
+    <div class="sub">Luz que viaja a través del vidrio</div>
+    <div class="tagline">// De 0.125 mm a millones de kilómetros de datos por segundo</div>
+  </div>
+
+  <!-- SLIDE 2: EL CABLE -->
+  <div class="slide slide-cable" id="s1">
+    <h2>⚡ Lo que tenés en la mano</h2>
+    <div class="cable-diagram">
+      <div class="layer layer-jacket">Cubierta<br>exterior<div class="layer-label">Protección</div></div>
+      <div class="layer layer-buffer">Buffer<div class="layer-label">Amortiguador</div></div>
+      <div class="layer layer-strength">Kevlar<div class="layer-label">Resistencia</div></div>
+      <div class="layer layer-coating">Coating<div class="layer-label">Acrílico UV</div></div>
+      <div class="layer layer-clad">Cladding<div class="layer-label">Sílice dopado</div></div>
+      <div class="layer layer-core"><div class="core-glow"></div>NÚCLEO<div class="layer-label">¡Aquí viaja la LUZ!</div></div>
+    </div>
+    <div class="cable-facts">
+      <div class="fact-chip">Núcleo: <span>8–62 µm</span> de diámetro</div>
+      <div class="fact-chip">Un cabello humano: <span>~70 µm</span></div>
+      <div class="fact-chip">Material: <span>SiO₂ ultrapuro</span></div>
+      <div class="fact-chip">Temperatura de trabajo: <span>-60°C a +85°C</span></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: REFLEXIÓN TOTAL INTERNA -->
+  <div class="slide slide-luz" id="s2">
+    <h2>🔬 ¿Cómo viaja la luz?</h2>
+    <div class="reflection-demo">
+      <div class="fiber-tube-top"></div>
+      <div class="fiber-tube-bot"></div>
+      <div class="light-ray" id="ray"></div>
+      <div class="law-label">Ley de Snell — Reflexión Total Interna (n_núcleo > n_cladding)</div>
+    </div>
+    <div class="concepts">
+      <div class="concept-box">
+        <span class="icon">🪞</span>
+        <div class="ctitle">Reflexión Total</div>
+        <div class="cdesc">La luz rebota dentro del núcleo sin escaparse. Ángulo crítico: θc = arcsin(n₂/n₁)</div>
+      </div>
+      <div class="concept-box">
+        <span class="icon">🌊</span>
+        <div class="ctitle">Sin pérdida eléctrica</div>
+        <div class="cdesc">No hay resistencia ni calor. La señal viaja ~200 km sin repetidores.</div>
+      </div>
+      <div class="concept-box">
+        <span class="icon">⚡</span>
+        <div class="ctitle">Velocidad</div>
+        <div class="cdesc">~200.000 km/s en el núcleo. 2/3 de la velocidad de la luz en el vacío.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: USOS -->
+  <div class="slide slide-usos" id="s3">
+    <h2>🌐 ¿Para qué se usa?</h2>
+    <div class="uses-grid">
+      <div class="use-card">
+        <span class="use-icon">🌍</span>
+        <div class="use-name">Internet Global</div>
+        <div class="use-detail">Cables submarinos conectan continentes. 99% del tráfico internacional viaja por fibra submarina.</div>
+      </div>
+      <div class="use-card">
+        <span class="use-icon">🏥</span>
+        <div class="use-name">Medicina</div>
+        <div class="use-detail">Endoscopios, cirugías láser, diagnóstico por imagen en tiempo real sin radiación.</div>
+      </div>
+      <div class="use-card">
+        <span class="use-icon">📡</span>
+        <div class="use-name">FTTH / Hogares</div>
+        <div class="use-detail">Fibra al hogar. 1 Gbps simétrico. La misma velocidad de subida que de bajada.</div>
+      </div>
+      <div class="use-card">
+        <span class="use-icon">🏭</span>
+        <div class="use-name">Industria</div>
+        <div class="use-detail">Inmune a interferencias electromagnéticas. Ideal en plantas industriales y entornos con alto ruido eléctrico.</div>
+      </div>
+      <div class="use-card">
+        <span class="use-icon">🔬</span>
+        <div class="use-name">Sensores</div>
+        <div class="use-detail">Detectan temperatura, presión o movimiento a lo largo de km de cable. Usados en puentes y pozos petrolíferos.</div>
+      </div>
+      <div class="use-card">
+        <span class="use-icon">🎬</span>
+        <div class="use-name">Cine y TV</div>
+        <div class="use-detail">Transmisión de 4K/8K en vivo. Streaming masivo. Lo que ves en Netflix hoy pasó por fibra.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: DATOS IMPACTANTES -->
+  <div class="slide slide-data" id="s4">
+    <h2>🤯 Números que sorprenden</h2>
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-num">299</span>
+        <span class="stat-unit">Tbps récord</span>
+        <div class="stat-desc">Capacidad máxima alcanzada en una sola fibra (NTT, 2021)</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">1.3M</span>
+        <span class="stat-unit">km submarinos</span>
+        <div class="stat-desc">Total de cables bajo los océanos que conectan el mundo</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">0.2</span>
+        <span class="stat-unit">dB / km pérdida</span>
+        <div class="stat-desc">Atenuación mínima del sílice puro a 1550 nm de longitud de onda</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">1970</span>
+        <span class="stat-unit">primer uso práctico</span>
+        <div class="stat-desc">Corning Inc. logró <20 dB/km. Premio Nobel de Física 2009 a C. Kao</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: CIERRE -->
+  <div class="slide slide-close" id="s5">
+    <span class="emoji-big">💡</span>
+    <h2>La luz no sabe de fronteras</h2>
+    <div class="closing-text">
+      Este cable que estamos mirando representa una de las tecnologías<br>
+      más elegantes que inventó la humanidad:<br><br>
+      <strong>usar las leyes de la física —la reflexión total interna—</strong><br>
+      para convertir un hilo de vidrio más fino que un cabello<br>
+      en la autopista de toda la información del siglo XXI.<br><br>
+      <strong>La próxima vez que mandes un mensaje,</strong><br>
+      ya sabés que viajó a 200.000 km/s… dentro de este cable.
+    </div>
+  </div>
+
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button id="prev">◀ Atrás</button>
+  <div class="dot-row" id="dots"></div>
+  <div class="slide-counter" id="counter">1 / 6</div>
+  <button id="next">Siguiente ▶</button>
+</div>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+
+  // Slides
+  const slides = document.querySelectorAll('.slide');
+  const counter = document.getElementById('counter');
+  const dotsEl = document.getElementById('dots');
+  let cur = 0;
+
+  // Build dots
+  slides.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===0?' on':'');
+    d.onclick = () => go(i);
+    dotsEl.appendChild(d);
+  });
+
+  function go(n) {
+    slides[cur].classList.remove('active');
+    dotsEl.children[cur].classList.remove('on');
+    cur = (n + slides.length) % slides.length;
+    slides[cur].classList.add('active');
+    dotsEl.children[cur].classList.add('on');
+    counter.textContent = (cur+1) + ' / ' + slides.length;
+  }
+
+  document.getElementById('next').onclick = () => go(cur+1);
+  document.getElementById('prev').onclick = () => go(cur-1);
+  document.addEventListener('keydown', e => {
+    if(e.key==='ArrowRight'||e.key===' ') go(cur+1);
+    if(e.key==='ArrowLeft') go(cur-1);
+  });
+
+  // Canvas fiber animation
+  const canvas = document.getElementById('bg');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const rays = Array.from({length: 18}, (_,i) => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    len: 80 + Math.random() * 160,
+    angle: Math.random() * Math.PI * 2,
+    speed: 0.4 + Math.random() * 1.2,
+    hue: Math.random() > 0.5 ? 185 : 45,
+    alpha: 0.3 + Math.random() * 0.5
+  }));
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    rays.forEach(r => {
+      r.x += Math.cos(r.angle) * r.speed;
+      r.y += Math.sin(r.angle) * r.speed;
+      if(r.x < -200) r.x = W+50;
+      if(r.x > W+200) r.x = -50;
+      if(r.y < -200) r.y = H+50;
+      if(r.y > H+200) r.y = -50;
+      const grd = ctx.createLinearGradient(
+        r.x, r.y,
+        r.x + Math.cos(r.angle)*r.len,
+        r.y + Math.sin(r.angle)*r.len
+      );
+      grd.addColorStop(0, `hsla(${r.hue},100%,60%,0)`);
+      grd.addColorStop(0.5, `hsla(${r.hue},100%,60%,${r.alpha})`);
+      grd.addColorStop(1, `hsla(${r.hue},100%,60%,0)`);
+      ctx.beginPath();
+      ctx.moveTo(r.x, r.y);
+      ctx.lineTo(r.x + Math.cos(r.angle)*r.len, r.y + Math.sin(r.angle)*r.len);
+      ctx.strokeStyle = grd;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+</script>
+</body>
+</html>
